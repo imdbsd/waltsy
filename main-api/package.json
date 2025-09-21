@@ -1,10 +1,11 @@
 {
   "name": "main-api",
+  "type": "commonjs",
   "version": "0.0.1",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "tsnode": "ts-node-dev"
+    "develop": "ts-node-dev ./src/main.ts"
   },
   "keywords": [],
   "author": "",
