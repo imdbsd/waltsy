@@ -1,12 +1,12 @@
-import {allTransactionCategory} from "./queries"
+import {getAllTransactionCategoryQuery} from "./queries"
 import DB from "../../db-client"
 
-export const getAllTransactionCategory = async () => {
+export const GetAllTransactionCategory = async () => {
   try {
-    const data = await allTransactionCategory.run(undefined, DB)
-    console.log("data: ", data)
+    const data = await getAllTransactionCategoryQuery.run(undefined, DB)
     return data
   } catch (error) {
+    console.error("Error on `GetAllTransactionCategory` service: ", error)
     return []
   }
 }

@@ -1,9 +1,9 @@
 {
   "transforms": [
-     {
-      "mode": "ts",
-      "include": "**/queries.ts",
-      "emitTemplate": "{{dir}}/{{name}}.types.ts"
+      {
+      "mode": "sql",
+      "include": "**/*.sql", 
+      "emitTemplate": "{{dir}}/{{name}}.ts" 
     }
   ],
   "srcDir": "./src/",
