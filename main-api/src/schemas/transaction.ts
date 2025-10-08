@@ -8,8 +8,12 @@ export const CreateTransactionFormSchema = v.object({
 })
 
 export const ParseCreateTransactionFormSchema = (value: unknown) =>
-  v.safeParse(CreateTransactionFormSchema, value)
+  v.parse(CreateTransactionFormSchema, value)
 
 export type CreateTransactionFormType = v.InferInput<
+  typeof CreateTransactionFormSchema
+>
+
+export type CreateTransactionFormIssueType = v.InferIssue<
   typeof CreateTransactionFormSchema
 >

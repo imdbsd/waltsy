@@ -1,6 +1,10 @@
 import * as TransactionService from "../../services/transaction/service"
-import {ParseCreateTransactionFormSchema} from "../../schemas/transaction"
+import {
+  CreateTransactionFormIssueType,
+  ParseCreateTransactionFormSchema,
+} from "../../schemas/transaction"
 import {generateShortId, generateUUID} from "../../utils/idGenerator"
+import { flattenVError } from "../../utils/parseError"
 
 export const SearchAllTransaction = async () => {
   const transactions = await TransactionService.SearchAllTransaction()
@@ -17,26 +21,23 @@ export const GetTransactionById = async (id: string) => {
 export const CreateTransaction = async (form: unknown) => {
   try {
     const formData = ParseCreateTransactionFormSchema(form)
-    console.log('formData: ',formData)
-    if (formData.success) {
-      const created = await TransactionService.CreateNewTransaction({
-        transaction: {
-          id: generateUUID(),
-          title: formData.output.title,
-          description: formData.output.description,
-          amount: formData.output.amount,
-          categoryId: formData.output.categoryId,
-          shortId: generateShortId(),
-        },
-      })
+    const created = await TransactionService.CreateNewTransaction({
+      transaction: {
+        id: generateUUID(),
+        title: formData.title,
+        description: formData.description,
+        amount: formData.amount,
+        categoryId: formData.categoryId,
+        shortId: generateShortId(),
+      },
+    })
 
-      if (created) {
-        return created
-      }
-      
+    if (created) {
+      return created
     }
-    console.log('error: ', formData.issues)
-  } catch {console.log('ser')}
+  } catch (e) {
+    const error = flattenVError<CreateTransactionFormIssueType , unknown>(e)
+  }
 
   return null
 }
