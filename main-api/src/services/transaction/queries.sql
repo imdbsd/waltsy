@@ -9,7 +9,11 @@ SELECT
     short_id
 FROM
     transactions t
-    LEFT JOIN transaction_category tc ON t.category_id = tc.id;
+    LEFT JOIN transaction_category tc ON t.category_id = tc.id
+WHERE
+    t.title ILIKE '%' || :title || '%'
+ORDER BY
+    t.created_at DESC;
 
 
 /* @name GetTransactionByIdQuery */

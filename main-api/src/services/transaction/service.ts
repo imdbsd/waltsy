@@ -8,13 +8,13 @@ import {
   IUpdateTransactionMutationParams,
   IDeleteTransactionByIdMutationParams,
   deleteTransactionByIdMutation,
+  ISearchAllTransactionQueryParams,
 } from "./queries"
 import DB from "../../db-client"
 
-export const SearchAllTransaction = async () => {
+export const SearchAllTransaction = async (params: ISearchAllTransactionQueryParams) => {
   try {
-    const data = await searchAllTransactionQuery.run(undefined, DB)
-    console.log("data: ", data)
+    const data = await searchAllTransactionQuery.run(params, DB)
     return data
   } catch (error) {
     console.error("Error on `SearchAllTransaction` service: ", error)

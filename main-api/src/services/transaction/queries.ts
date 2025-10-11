@@ -4,7 +4,9 @@ import { PreparedQuery } from '@pgtyped/runtime';
 export type NumberOrString = number | string;
 
 /** 'SearchAllTransactionQuery' parameters type */
-export type ISearchAllTransactionQueryParams = void;
+export interface ISearchAllTransactionQueryParams {
+  title?: string | null | void;
+}
 
 /** 'SearchAllTransactionQuery' return type */
 export interface ISearchAllTransactionQueryResult {
@@ -23,7 +25,7 @@ export interface ISearchAllTransactionQueryQuery {
   result: ISearchAllTransactionQueryResult;
 }
 
-const searchAllTransactionQueryIR: any = {"usedParamSet":{},"params":[],"statement":"SELECT\n    t.id,\n    t.title,\n    t.description,\n    t.amount,\n    tc.category_name,\n    created_at,\n    short_id\nFROM\n    transactions t\n    LEFT JOIN transaction_category tc ON t.category_id = tc.id"};
+const searchAllTransactionQueryIR: any = {"usedParamSet":{"title":true},"params":[{"name":"title","required":false,"transform":{"type":"scalar"},"locs":[{"a":232,"b":237}]}],"statement":"SELECT\n    t.id,\n    t.title,\n    t.description,\n    t.amount,\n    tc.category_name,\n    created_at,\n    short_id\nFROM\n    transactions t\n    LEFT JOIN transaction_category tc ON t.category_id = tc.id\nWHERE\n    t.title ILIKE '%' || :title || '%'\nORDER BY\n    t.created_at DESC"};
 
 /**
  * Query generated from SQL:
@@ -39,6 +41,10 @@ const searchAllTransactionQueryIR: any = {"usedParamSet":{},"params":[],"stateme
  * FROM
  *     transactions t
  *     LEFT JOIN transaction_category tc ON t.category_id = tc.id
+ * WHERE
+ *     t.title ILIKE '%' || :title || '%'
+ * ORDER BY
+ *     t.created_at DESC
  * ```
  */
 export const searchAllTransactionQuery = new PreparedQuery<ISearchAllTransactionQueryParams,ISearchAllTransactionQueryResult>(searchAllTransactionQueryIR);
