@@ -48,5 +48,67 @@ INSERT INTO transactions(id, title, description, amount, category_id, short_id)
             i.short_id
         FROM
             inserted i
-        LEFT JOIN transaction_category tc ON i.category_id = tc.id;
+            LEFT JOIN transaction_category tc ON i.category_id = tc.id;
+
+
+/* @name UpdateTransactionMutation */
+/* @param transaction -> (title, description, amount, categoryId) */
+WITH updated AS (
+    UPDATE
+        transactions
+    SET
+        title = :title,
+        description = :description,
+        amount = :amount,
+        category_id = :categoryId
+    WHERE
+        short_id = :id
+    RETURNING
+        id,
+        title,
+        description,
+        amount,
+        category_id,
+        short_id,
+        created_at
+)
+SELECT
+    u.id,
+    u.title,
+    u.description,
+    u.amount,
+    tc.category_name,
+    u.created_at,
+    u.short_id
+FROM
+    updated u
+    LEFT JOIN transaction_category tc ON u.category_id = tc.id;
+
+
+/* @name DeleteTransactionByIdMutation */
+WITH deleted AS (
+    DELETE FROM transactions
+    WHERE short_id = :id
+    RETURNING
+        id,
+        title,
+        description,
+        amount,
+        category_id,
+        short_id,
+        created_at,
+        updated_at
+)
+SELECT
+    d.id,
+    d.title,
+    d.description,
+    d.amount,
+    tc.category_name,
+    d.short_id,
+    d.created_at,
+    d.updated_at
+FROM
+    deleted d
+    LEFT JOIN transaction_category tc ON d.category_id = tc.id;
 

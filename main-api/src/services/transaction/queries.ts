@@ -118,7 +118,7 @@ export interface ICreateNewTransactionMutationQuery {
   result: ICreateNewTransactionMutationResult;
 }
 
-const createNewTransactionMutationIR: any = {"usedParamSet":{"transaction":true},"params":[{"name":"transaction","required":false,"transform":{"type":"pick_tuple","keys":[{"name":"id","required":false},{"name":"title","required":false},{"name":"description","required":false},{"name":"amount","required":false},{"name":"categoryId","required":false},{"name":"shortId","required":false}]},"locs":[{"a":126,"b":137}]}],"statement":"WITH inserted AS (\nINSERT INTO transactions(id, title, description, amount, category_id, short_id)\n        VALUES\n            :transaction\n        RETURNING\n            id, title, description, amount, category_id, created_at, short_id)\n        SELECT\n            i.id,\n            i.title,\n            i.description,\n            i.amount,\n            tc.category_name,\n            i.created_at,\n            i.short_id\n        FROM\n            inserted i\n        LEFT JOIN transaction_category tc ON i.category_id = tc.id"};
+const createNewTransactionMutationIR: any = {"usedParamSet":{"transaction":true},"params":[{"name":"transaction","required":false,"transform":{"type":"pick_tuple","keys":[{"name":"id","required":false},{"name":"title","required":false},{"name":"description","required":false},{"name":"amount","required":false},{"name":"categoryId","required":false},{"name":"shortId","required":false}]},"locs":[{"a":126,"b":137}]}],"statement":"WITH inserted AS (\nINSERT INTO transactions(id, title, description, amount, category_id, short_id)\n        VALUES\n            :transaction\n        RETURNING\n            id, title, description, amount, category_id, created_at, short_id)\n        SELECT\n            i.id,\n            i.title,\n            i.description,\n            i.amount,\n            tc.category_name,\n            i.created_at,\n            i.short_id\n        FROM\n            inserted i\n            LEFT JOIN transaction_category tc ON i.category_id = tc.id"};
 
 /**
  * Query generated from SQL:
@@ -139,9 +139,134 @@ const createNewTransactionMutationIR: any = {"usedParamSet":{"transaction":true}
  *             i.short_id
  *         FROM
  *             inserted i
- *         LEFT JOIN transaction_category tc ON i.category_id = tc.id
+ *             LEFT JOIN transaction_category tc ON i.category_id = tc.id
  * ```
  */
 export const createNewTransactionMutation = new PreparedQuery<ICreateNewTransactionMutationParams,ICreateNewTransactionMutationResult>(createNewTransactionMutationIR);
+
+
+/** 'UpdateTransactionMutation' parameters type */
+export interface IUpdateTransactionMutationParams {
+  amount?: NumberOrString | null | void;
+  categoryId?: number | null | void;
+  description?: string | null | void;
+  id?: string | null | void;
+  title?: string | null | void;
+}
+
+/** 'UpdateTransactionMutation' return type */
+export interface IUpdateTransactionMutationResult {
+  amount: string;
+  category_name: string;
+  created_at: Date | null;
+  description: string | null;
+  id: string;
+  short_id: string;
+  title: string;
+}
+
+/** 'UpdateTransactionMutation' query type */
+export interface IUpdateTransactionMutationQuery {
+  params: IUpdateTransactionMutationParams;
+  result: IUpdateTransactionMutationResult;
+}
+
+const updateTransactionMutationIR: any = {"usedParamSet":{"title":true,"description":true,"amount":true,"categoryId":true,"id":true},"params":[{"name":"title","required":false,"transform":{"type":"scalar"},"locs":[{"a":143,"b":148}]},{"name":"description","required":false,"transform":{"type":"scalar"},"locs":[{"a":173,"b":184}]},{"name":"amount","required":false,"transform":{"type":"scalar"},"locs":[{"a":204,"b":210}]},{"name":"categoryId","required":false,"transform":{"type":"scalar"},"locs":[{"a":235,"b":245}]},{"name":"id","required":false,"transform":{"type":"scalar"},"locs":[{"a":276,"b":278}]}],"statement":"                                                                    \nWITH updated AS (\n    UPDATE\n        transactions\n    SET\n        title = :title,\n        description = :description,\n        amount = :amount,\n        category_id = :categoryId\n    WHERE\n        short_id = :id\n    RETURNING\n        id,\n        title,\n        description,\n        amount,\n        category_id,\n        short_id,\n        created_at\n)\nSELECT\n    u.id,\n    u.title,\n    u.description,\n    u.amount,\n    tc.category_name,\n    u.created_at,\n    u.short_id\nFROM\n    updated u\n    LEFT JOIN transaction_category tc ON u.category_id = tc.id"};
+
+/**
+ * Query generated from SQL:
+ * ```
+ *                                                                     
+ * WITH updated AS (
+ *     UPDATE
+ *         transactions
+ *     SET
+ *         title = :title,
+ *         description = :description,
+ *         amount = :amount,
+ *         category_id = :categoryId
+ *     WHERE
+ *         short_id = :id
+ *     RETURNING
+ *         id,
+ *         title,
+ *         description,
+ *         amount,
+ *         category_id,
+ *         short_id,
+ *         created_at
+ * )
+ * SELECT
+ *     u.id,
+ *     u.title,
+ *     u.description,
+ *     u.amount,
+ *     tc.category_name,
+ *     u.created_at,
+ *     u.short_id
+ * FROM
+ *     updated u
+ *     LEFT JOIN transaction_category tc ON u.category_id = tc.id
+ * ```
+ */
+export const updateTransactionMutation = new PreparedQuery<IUpdateTransactionMutationParams,IUpdateTransactionMutationResult>(updateTransactionMutationIR);
+
+
+/** 'DeleteTransactionByIdMutation' parameters type */
+export interface IDeleteTransactionByIdMutationParams {
+  id?: string | null | void;
+}
+
+/** 'DeleteTransactionByIdMutation' return type */
+export interface IDeleteTransactionByIdMutationResult {
+  amount: string;
+  category_name: string;
+  created_at: Date | null;
+  description: string | null;
+  id: string;
+  short_id: string;
+  title: string;
+  updated_at: Date | null;
+}
+
+/** 'DeleteTransactionByIdMutation' query type */
+export interface IDeleteTransactionByIdMutationQuery {
+  params: IDeleteTransactionByIdMutationParams;
+  result: IDeleteTransactionByIdMutationResult;
+}
+
+const deleteTransactionByIdMutationIR: any = {"usedParamSet":{"id":true},"params":[{"name":"id","required":false,"transform":{"type":"scalar"},"locs":[{"a":68,"b":70}]}],"statement":"WITH deleted AS (\n    DELETE FROM transactions\n    WHERE short_id = :id\n    RETURNING\n        id,\n        title,\n        description,\n        amount,\n        category_id,\n        short_id,\n        created_at,\n        updated_at\n)\nSELECT\n    d.id,\n    d.title,\n    d.description,\n    d.amount,\n    tc.category_name,\n    d.short_id,\n    d.created_at,\n    d.updated_at\nFROM\n    deleted d\n    LEFT JOIN transaction_category tc ON d.category_id = tc.id"};
+
+/**
+ * Query generated from SQL:
+ * ```
+ * WITH deleted AS (
+ *     DELETE FROM transactions
+ *     WHERE short_id = :id
+ *     RETURNING
+ *         id,
+ *         title,
+ *         description,
+ *         amount,
+ *         category_id,
+ *         short_id,
+ *         created_at,
+ *         updated_at
+ * )
+ * SELECT
+ *     d.id,
+ *     d.title,
+ *     d.description,
+ *     d.amount,
+ *     tc.category_name,
+ *     d.short_id,
+ *     d.created_at,
+ *     d.updated_at
+ * FROM
+ *     deleted d
+ *     LEFT JOIN transaction_category tc ON d.category_id = tc.id
+ * ```
+ */
+export const deleteTransactionByIdMutation = new PreparedQuery<IDeleteTransactionByIdMutationParams,IDeleteTransactionByIdMutationResult>(deleteTransactionByIdMutationIR);
 
 

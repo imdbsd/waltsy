@@ -4,6 +4,10 @@ import {
   searchAllTransactionQuery,
   getTransactionByIdQuery,
   IGetTransactionByIdQueryParams,
+  updateTransactionMutation,
+  IUpdateTransactionMutationParams,
+  IDeleteTransactionByIdMutationParams,
+  deleteTransactionByIdMutation,
 } from "./queries"
 import DB from "../../db-client"
 
@@ -32,13 +36,40 @@ export const GetTransactionById = async (
   }
 }
 
-export const CreateNewTransaction = async (params: ICreateNewTransactionMutationParams) => {
+export const CreateNewTransaction = async (
+  params: ICreateNewTransactionMutationParams
+) => {
   try {
     const data = await createNewTransactionMutation.run(params, DB)
 
     return data[0]
   } catch (error) {
     console.error("Error on `CreateNewTransaction` service: ", error)
+    return null
+  }
+}
+
+export const UpdateTransaction = async (
+  params: IUpdateTransactionMutationParams
+) => {
+  try {
+    const data = await updateTransactionMutation.run(params, DB)
+
+    return data[0]
+  } catch (error) {
+    console.error("Error on `UpdateTransaction` service: ", error)
+    return null
+  }
+}
+export const DeleteTransactionById = async (
+  params: IDeleteTransactionByIdMutationParams
+) => {
+  try {
+    const data = await deleteTransactionByIdMutation.run(params, DB)
+
+    return data[0]
+  } catch (error) {
+    console.error("Error on `DeleteTransactionById` service: ", error)
     return null
   }
 }
