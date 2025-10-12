@@ -5,6 +5,8 @@ export type NumberOrString = number | string;
 
 /** 'SearchAllTransactionQuery' parameters type */
 export interface ISearchAllTransactionQueryParams {
+  limit?: NumberOrString | null | void;
+  offset?: NumberOrString | null | void;
   title?: string | null | void;
 }
 
@@ -17,6 +19,7 @@ export interface ISearchAllTransactionQueryResult {
   id: string;
   short_id: string;
   title: string;
+  total_count: string | null;
 }
 
 /** 'SearchAllTransactionQuery' query type */
@@ -25,26 +28,41 @@ export interface ISearchAllTransactionQueryQuery {
   result: ISearchAllTransactionQueryResult;
 }
 
-const searchAllTransactionQueryIR: any = {"usedParamSet":{"title":true},"params":[{"name":"title","required":false,"transform":{"type":"scalar"},"locs":[{"a":232,"b":237}]}],"statement":"SELECT\n    t.id,\n    t.title,\n    t.description,\n    t.amount,\n    tc.category_name,\n    created_at,\n    short_id\nFROM\n    transactions t\n    LEFT JOIN transaction_category tc ON t.category_id = tc.id\nWHERE\n    t.title ILIKE '%' || :title || '%'\nORDER BY\n    t.created_at DESC"};
+const searchAllTransactionQueryIR: any = {"usedParamSet":{"title":true,"limit":true,"offset":true},"params":[{"name":"title","required":false,"transform":{"type":"scalar"},"locs":[{"a":303,"b":308}]},{"name":"limit","required":false,"transform":{"type":"scalar"},"locs":[{"a":554,"b":559}]},{"name":"offset","required":false,"transform":{"type":"scalar"},"locs":[{"a":568,"b":574}]}],"statement":"WITH filtered AS (\n    SELECT\n        t.id,\n        t.title,\n        t.description,\n        t.amount,\n        tc.category_name,\n        created_at,\n        short_id\n    FROM\n        transactions t\n        LEFT JOIN transaction_category tc ON t.category_id = tc.id\n    WHERE\n        t.title ILIKE '%' || :title || '%'\n    ORDER BY\n        t.created_at DESC\n)\nSELECT\n    f.*,\n    c.total_count\nFROM\n    filtered f\n    CROSS JOIN (\n        SELECT\n            COUNT(*) AS total_count\n        FROM\n            filtered) c\nORDER BY\n    f.created_at DESC\nLIMIT :limit OFFSET :offset"};
 
 /**
  * Query generated from SQL:
  * ```
+ * WITH filtered AS (
+ *     SELECT
+ *         t.id,
+ *         t.title,
+ *         t.description,
+ *         t.amount,
+ *         tc.category_name,
+ *         created_at,
+ *         short_id
+ *     FROM
+ *         transactions t
+ *         LEFT JOIN transaction_category tc ON t.category_id = tc.id
+ *     WHERE
+ *         t.title ILIKE '%' || :title || '%'
+ *     ORDER BY
+ *         t.created_at DESC
+ * )
  * SELECT
- *     t.id,
- *     t.title,
- *     t.description,
- *     t.amount,
- *     tc.category_name,
- *     created_at,
- *     short_id
+ *     f.*,
+ *     c.total_count
  * FROM
- *     transactions t
- *     LEFT JOIN transaction_category tc ON t.category_id = tc.id
- * WHERE
- *     t.title ILIKE '%' || :title || '%'
+ *     filtered f
+ *     CROSS JOIN (
+ *         SELECT
+ *             COUNT(*) AS total_count
+ *         FROM
+ *             filtered) c
  * ORDER BY
- *     t.created_at DESC
+ *     f.created_at DESC
+ * LIMIT :limit OFFSET :offset
  * ```
  */
 export const searchAllTransactionQuery = new PreparedQuery<ISearchAllTransactionQueryParams,ISearchAllTransactionQueryResult>(searchAllTransactionQueryIR);

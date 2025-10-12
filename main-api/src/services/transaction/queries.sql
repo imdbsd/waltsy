@@ -1,19 +1,34 @@
 /* @name SearchAllTransactionQuery */
+WITH filtered AS (
+    SELECT
+        t.id,
+        t.title,
+        t.description,
+        t.amount,
+        tc.category_name,
+        created_at,
+        short_id
+    FROM
+        transactions t
+        LEFT JOIN transaction_category tc ON t.category_id = tc.id
+    WHERE
+        t.title ILIKE '%' || :title || '%'
+    ORDER BY
+        t.created_at DESC
+)
 SELECT
-    t.id,
-    t.title,
-    t.description,
-    t.amount,
-    tc.category_name,
-    created_at,
-    short_id
+    f.*,
+    c.total_count
 FROM
-    transactions t
-    LEFT JOIN transaction_category tc ON t.category_id = tc.id
-WHERE
-    t.title ILIKE '%' || :title || '%'
+    filtered f
+    CROSS JOIN (
+        SELECT
+            COUNT(*) AS total_count
+        FROM
+            filtered) c
 ORDER BY
-    t.created_at DESC;
+    f.created_at DESC
+LIMIT :limit OFFSET :offset;
 
 
 /* @name GetTransactionByIdQuery */

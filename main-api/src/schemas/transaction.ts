@@ -18,6 +18,22 @@ export type TransactionFormIssueType = v.InferIssue<
 
 export const SearchTransactionFormSchema = v.object({
   title: v.nullish(v.string(), ""),
+  page: v.nullish(
+    v.pipe(
+      v.string(),
+      v.transform((input) => parseInt(input)),
+      v.number()
+    ),
+    "1"
+  ),
+  size: v.nullish(
+    v.pipe(
+      v.string(),
+      v.transform((input) => parseInt(input)),
+      v.number()
+    ),
+    "10"
+  ),
 });
 
 export const ParseSearchTransactionFormSchema = (value: unknown) =>

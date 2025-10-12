@@ -6,12 +6,44 @@ import {
 } from "../../schemas/transaction";
 import {generateShortId, generateUUID} from "../../utils/idGenerator";
 import {flattenVError} from "../../utils/parseError";
+import {ISearchAllTransactionQueryResult} from "../../services/transaction/queries";
 
 export const SearchAllTransaction = async (form: unknown) => {
   const params = ParseSearchTransactionFormSchema(form);
-  const transactions = await TransactionService.SearchAllTransaction(params);
+  const offset =
+    (params.page > 0 ? params.page - 1 : params.page) * params.size;
+  const transactionsData = await TransactionService.SearchAllTransaction({
+    title: params.title,
+    limit: params.size,
+    offset,
+  });
 
-  return transactions;
+  const [totalCount, transactions] = transactionsData.reduce<
+    [number, Omit<ISearchAllTransactionQueryResult, "total_count">[]]
+  >(
+    ([total, data], {total_count, ...transaction}) => {
+      const totalData = (() => {
+        if (total > 0) {
+          return total;
+        }
+        const parsed = total_count ? parseInt(total_count) : 0;
+        return Number.isNaN(parsed) ? 0 : parsed;
+      })();
+
+      return [totalData, [...data, transaction]];
+    },
+    [0, []]
+  );
+
+  return {
+    cursorInfo: {
+      page: params.page,
+      size: params.size,
+      hasMore: offset + params.size < totalCount,
+      totalCount,
+    },
+    data: transactions,
+  };
 };
 
 export const GetTransactionById = async (id: string) => {
